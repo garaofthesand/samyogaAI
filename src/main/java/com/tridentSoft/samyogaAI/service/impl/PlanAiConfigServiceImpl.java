@@ -18,11 +18,11 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class PlanAiConfigServiceImpl implements PlanAiConfigService {
 
-	private static final AiProvider DEFAULT_TEXT = AiProvider.OPENAI_GPT_NANO;
+	private static final AiProvider DEFAULT_TEXT = AiProvider.OPENROUTER_NANO;
 
-	private static final AiProvider DEFAULT_VISION = AiProvider.OPENAI_GPT_NANO;
+	private static final AiProvider DEFAULT_VISION = AiProvider.OPENROUTER_NANO;
 
-	private static final AiProvider DEFAULT_IMAGE = AiProvider.OPENAI_GPT_NANO;
+	private static final AiProvider DEFAULT_IMAGE = AiProvider.OPENROUTER_NANO;
 
 	private final PlanAiConfigRepository planAiConfigRepository;
 
@@ -63,34 +63,34 @@ public class PlanAiConfigServiceImpl implements PlanAiConfigService {
 			case "PRO" -> PlanAiConfigDto.builder()
 					.planCode("PRO")
 					.smartRoutingEnabled(true)
-					.defaultTextProvider(AiProvider.OPENAI_GPT_MINI)
-					.defaultVisionProvider(AiProvider.OPENAI_GPT_MINI)
-					.defaultImageGenerationProvider(AiProvider.OPENAI_GPT_MINI)
-					.maxTextProvider(AiProvider.OPENAI_GPT_MINI)
-					.maxVisionProvider(AiProvider.OPENAI_GPT_MINI)
-					.maxImageGenerationProvider(AiProvider.OPENAI_GPT_MINI)
+					.defaultTextProvider(AiProvider.OPENROUTER_MINI)
+					.defaultVisionProvider(AiProvider.OPENROUTER_MINI)
+					.defaultImageGenerationProvider(AiProvider.OPENROUTER_MINI)
+					.maxTextProvider(AiProvider.OPENROUTER_MINI)
+					.maxVisionProvider(AiProvider.OPENROUTER_MINI)
+					.maxImageGenerationProvider(AiProvider.OPENROUTER_MINI)
 					.imageFeaturesEnabled(true)
 					.build();
 			case "ULTIMATE" -> PlanAiConfigDto.builder()
 					.planCode("ULTIMATE")
 					.smartRoutingEnabled(true)
-					.defaultTextProvider(AiProvider.OPENAI_GPT5)
-					.defaultVisionProvider(AiProvider.OPENAI_GPT5)
-					.defaultImageGenerationProvider(AiProvider.OPENAI_GPT5)
-					.maxTextProvider(AiProvider.OPENAI_GPT5)
-					.maxVisionProvider(AiProvider.OPENAI_GPT5)
-					.maxImageGenerationProvider(AiProvider.OPENAI_GPT5)
+					.defaultTextProvider(AiProvider.OPENROUTER_GPT5)
+					.defaultVisionProvider(AiProvider.OPENROUTER_GPT5)
+					.defaultImageGenerationProvider(AiProvider.OPENROUTER_GPT5)
+					.maxTextProvider(AiProvider.OPENROUTER_GPT5)
+					.maxVisionProvider(AiProvider.OPENROUTER_GPT5)
+					.maxImageGenerationProvider(AiProvider.OPENROUTER_GPT5)
 					.imageFeaturesEnabled(true)
 					.build();
 			default -> PlanAiConfigDto.builder()
 					.planCode("FREE")
-					.smartRoutingEnabled(true)
-					.defaultTextProvider(AiProvider.OLLAMA)
-					.defaultVisionProvider(AiProvider.OPENAI_GPT_NANO)
-					.defaultImageGenerationProvider(AiProvider.OPENAI_GPT_NANO)
-					.maxTextProvider(AiProvider.OPENAI_GPT_NANO)
-					.maxVisionProvider(AiProvider.OPENAI_GPT_NANO)
-					.maxImageGenerationProvider(AiProvider.OPENAI_GPT_NANO)
+					.smartRoutingEnabled(false)
+					.defaultTextProvider(AiProvider.OPENROUTER_NANO)
+					.defaultVisionProvider(AiProvider.OPENROUTER_NANO)
+					.defaultImageGenerationProvider(AiProvider.OPENROUTER_NANO)
+					.maxTextProvider(AiProvider.OPENROUTER_NANO)
+					.maxVisionProvider(AiProvider.OPENROUTER_NANO)
+					.maxImageGenerationProvider(AiProvider.OPENROUTER_NANO)
 					.imageFeaturesEnabled(false)
 					.build();
 		};

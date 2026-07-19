@@ -11,6 +11,7 @@ import com.tridentSoft.samyogaAI.model.GeminiGenerateContentRequest;
 import com.tridentSoft.samyogaAI.model.GeminiGenerateContentResponse;
 import com.tridentSoft.samyogaAI.exception.AiException;
 import com.tridentSoft.samyogaAI.api.PromptAuditListener;
+import com.tridentSoft.samyogaAI.audit.AiUsageReporter;
 
 public class GeminiClientImpl implements GeminiClient {
 
@@ -22,15 +23,19 @@ public class GeminiClientImpl implements GeminiClient {
 
 	private final PromptAuditListener PromptAuditListener;
 
+	private final AiUsageReporter aiUsageReporter;
+
 	public GeminiClientImpl(
 			RestClient geminiRestClient,
 			GeminiProperties properties,
 			ObjectMapper objectMapper,
-			PromptAuditListener PromptAuditListener) {
+			PromptAuditListener PromptAuditListener,
+			AiUsageReporter aiUsageReporter) {
 		this.restClient = geminiRestClient;
 		this.properties = properties;
 		this.objectMapper = objectMapper;
 		this.PromptAuditListener = PromptAuditListener;
+		this.aiUsageReporter = aiUsageReporter;
 	}
 
 	@Override
@@ -42,6 +47,7 @@ public class GeminiClientImpl implements GeminiClient {
 				userMessage);
 
 		try {
+			long startNanos = System.nanoTime();
 			GeminiGenerateContentResponse response = restClient.post()
 					.uri(uriBuilder -> uriBuilder
 							.path("/v1beta/models/{model}:generateContent")
@@ -55,6 +61,8 @@ public class GeminiClientImpl implements GeminiClient {
 				throw new AiException("Gemini returned an empty response");
 			}
 
+			long responseTimeMs = (System.nanoTime() - startNanos) / 1_000_000L;
+			aiUsageReporter.record("GEMINI", properties.getModel(), response.inputTokens(), response.outputTokens(), responseTimeMs);
 			return objectMapper.readValue(response.content(), responseType);
 		}
 		catch (RestClientResponseException ex) {

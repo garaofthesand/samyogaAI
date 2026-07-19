@@ -10,6 +10,7 @@ import com.tridentSoft.samyogaAI.model.OllamaChatRequest;
 import com.tridentSoft.samyogaAI.model.OllamaChatResponse;
 import com.tridentSoft.samyogaAI.exception.AiException;
 import com.tridentSoft.samyogaAI.api.PromptAuditListener;
+import com.tridentSoft.samyogaAI.audit.AiUsageReporter;
 
 public class OllamaClientImpl implements OllamaClient {
 
@@ -21,15 +22,19 @@ public class OllamaClientImpl implements OllamaClient {
 
 	private final PromptAuditListener PromptAuditListener;
 
+	private final AiUsageReporter aiUsageReporter;
+
 	public OllamaClientImpl(
 			RestClient ollamaRestClient,
 			OllamaProperties properties,
 			ObjectMapper objectMapper,
-			PromptAuditListener PromptAuditListener) {
+			PromptAuditListener PromptAuditListener,
+			AiUsageReporter aiUsageReporter) {
 		this.restClient = ollamaRestClient;
 		this.properties = properties;
 		this.objectMapper = objectMapper;
 		this.PromptAuditListener = PromptAuditListener;
+		this.aiUsageReporter = aiUsageReporter;
 	}
 
 	@Override
@@ -46,6 +51,7 @@ public class OllamaClientImpl implements OllamaClient {
 				userMessage);
 
 		try {
+			long startNanos = System.nanoTime();
 			OllamaChatResponse response = restClient.post()
 					.uri("/api/chat")
 					.body(OllamaChatRequest.json(model, systemPrompt, userMessage))
@@ -56,6 +62,8 @@ public class OllamaClientImpl implements OllamaClient {
 				throw new AiException("Ollama returned an empty response");
 			}
 
+			long responseTimeMs = (System.nanoTime() - startNanos) / 1_000_000L;
+			aiUsageReporter.record("OLLAMA", model, response.inputTokens(), response.outputTokens(), responseTimeMs);
 			return objectMapper.readValue(response.content(), responseType);
 		}
 		catch (ResourceAccessException ex) {

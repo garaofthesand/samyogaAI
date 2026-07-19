@@ -3,9 +3,16 @@ package com.tridentSoft.samyogaAI.model;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
-public record GeminiGenerateContentResponse(List<Candidate> candidates) {
+public record GeminiGenerateContentResponse(List<Candidate> candidates, UsageMetadata usageMetadata) {
+
+	@JsonIgnoreProperties(ignoreUnknown = true)
+	public record UsageMetadata(
+			@JsonProperty("promptTokenCount") Integer promptTokenCount,
+			@JsonProperty("candidatesTokenCount") Integer candidatesTokenCount) {
+	}
 
 	@JsonIgnoreProperties(ignoreUnknown = true)
 	public record Candidate(Content content) {
@@ -27,6 +34,14 @@ public record GeminiGenerateContentResponse(List<Candidate> candidates) {
 			return null;
 		}
 		return candidates.get(0).content().parts().get(0).text();
+	}
+
+	public Integer inputTokens() {
+		return usageMetadata != null ? usageMetadata.promptTokenCount() : null;
+	}
+
+	public Integer outputTokens() {
+		return usageMetadata != null ? usageMetadata.candidatesTokenCount() : null;
 	}
 
 }

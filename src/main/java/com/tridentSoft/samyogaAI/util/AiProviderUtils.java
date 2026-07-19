@@ -27,10 +27,10 @@ public final class AiProviderUtils {
 		}
 		return switch (provider) {
 			case OLLAMA -> 0;
-			case OPENAI_GPT_NANO -> 1;
+			case OPENAI_GPT_NANO, OPENROUTER_NANO -> 1;
 			case GEMINI -> 2;
-			case OPENAI_GPT_MINI -> 3;
-			case OPENAI_GPT5 -> 4;
+			case OPENAI_GPT_MINI, OPENROUTER_MINI -> 3;
+			case OPENAI_GPT5, OPENROUTER_GPT5 -> 4;
 		};
 	}
 

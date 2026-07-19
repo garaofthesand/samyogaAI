@@ -5,6 +5,8 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import com.tridentSoft.samyogaAI.api.AiGateway;
+import com.tridentSoft.samyogaAI.api.AiUsageQuotaGuard;
+import com.tridentSoft.samyogaAI.audit.AiUsageContextHolder;
 import com.tridentSoft.samyogaAI.exception.AiException;
 import com.tridentSoft.samyogaAI.model.AiRoutingProfile;
 import com.tridentSoft.samyogaAI.model.ImageInputDto;
@@ -28,6 +30,8 @@ public class AiGatewayImpl implements AiGateway {
 
 	private final AiRouterService aiRouterService;
 
+	private final AiUsageQuotaGuard aiUsageQuotaGuard;
+
 	@Override
 	public <T> T completeAsJson(
 			String customerId,
@@ -35,12 +39,13 @@ public class AiGatewayImpl implements AiGateway {
 			String systemPrompt,
 			String userMessage,
 			Class<T> responseType) {
-		return aiRouterService.completeAsJson(
+		aiUsageQuotaGuard.assertWithinDailyQuota(customerId);
+		return withUsageContext(customerId, taskName, () -> aiRouterService.completeAsJson(
 				resolveRoutingProfile(customerId),
 				taskName,
 				systemPrompt,
 				userMessage,
-				responseType);
+				responseType));
 	}
 
 	@Override
@@ -52,19 +57,24 @@ public class AiGatewayImpl implements AiGateway {
 			List<ImageInputDto> images,
 			Class<T> responseType) {
 		assertImageFeaturesEnabled(customerId);
-		return aiRouterService.completeImagesAsJson(
+		aiUsageQuotaGuard.assertWithinDailyQuota(customerId);
+		return withUsageContext(customerId, taskName, () -> aiRouterService.completeImagesAsJson(
 				resolveRoutingProfile(customerId),
 				taskName,
 				systemPrompt,
 				userMessage,
 				images,
-				responseType);
+				responseType));
 	}
 
 	@Override
 	public String generateImageBase64(String customerId, String taskName, String prompt) {
 		assertImageFeaturesEnabled(customerId);
-		return aiRouterService.generateImageBase64(resolveRoutingProfile(customerId), taskName, prompt);
+		aiUsageQuotaGuard.assertWithinDailyQuota(customerId);
+		return withUsageContext(customerId, taskName, () -> aiRouterService.generateImageBase64(
+				resolveRoutingProfile(customerId),
+				taskName,
+				prompt));
 	}
 
 	@Override
@@ -90,6 +100,16 @@ public class AiGatewayImpl implements AiGateway {
 	private void assertImageFeaturesEnabled(String customerId) {
 		if (!isImageFeaturesEnabled(customerId)) {
 			throw new AiException("Image input/output is available only for paid plans");
+		}
+	}
+
+	private <T> T withUsageContext(String customerId, String taskName, java.util.function.Supplier<T> action) {
+		AiUsageContextHolder.set(customerId, taskName);
+		try {
+			return action.get();
+		}
+		finally {
+			AiUsageContextHolder.clear();
 		}
 	}
 

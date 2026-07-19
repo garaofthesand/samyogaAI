@@ -5,7 +5,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -32,8 +31,7 @@ public class AiRouterConfigEntity {
 	@Column(nullable = false)
 	private boolean enabled;
 
-	@Lob
-	@Column(name = "router_prompt", nullable = false)
+	@Column(name = "router_prompt", nullable = false, columnDefinition = "text")
 	private String routerPrompt;
 
 	@Column(name = "router_model", length = 120, nullable = false)
